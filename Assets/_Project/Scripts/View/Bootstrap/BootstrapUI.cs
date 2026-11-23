@@ -21,11 +21,6 @@ namespace Asteroid.UI
             _buttonExitGame.onClick.AddListener(NotifyButtonExitPressed);
         }
 
-        public void SetUpUI(RectTransform parent)
-        {
-            _interfaceMount.SetParent(parent, false);
-        }
-
         public void UpdateSlider(float endValue)
         {
             endValue = Mathf.Clamp01(endValue);
