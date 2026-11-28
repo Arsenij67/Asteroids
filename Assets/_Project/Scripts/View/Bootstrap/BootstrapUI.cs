@@ -7,7 +7,7 @@ namespace Asteroid.UI
 {
     public class BootstrapUI : MonoBehaviour, IDisposable
     {
-        public event Func<UniTask> OnPlayerClickButtonStart;
+        public event Action OnPlayerClickButtonStart;
         public event Action OnPlayerClickButtonExit;
 
         [SerializeField] private Slider _sliderLoading;

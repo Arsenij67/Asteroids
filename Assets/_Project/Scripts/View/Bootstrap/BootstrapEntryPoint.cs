@@ -128,7 +128,7 @@ namespace Asteroid.Generation
             await OpenSceneShop();
         }
 
-        private async UniTask PrepareAndActivateGameScene()
+        private async void PrepareAndActivateGameScene()
         {
             await _sceneLoader.LoadSceneAsync(_bootstrapSceneModel.SceneGameName,false).ContinueWith(OpenLoadedGameScene);
             _sceneLoaded = true;
@@ -157,7 +157,7 @@ namespace Asteroid.Generation
             _cloudSaveLoaded = true;
         }
 
-        private async UniTask OpenLoadedGameScene()
+        private async void OpenLoadedGameScene()
         {
             await _sceneLoader.SwitchSceneActivation(_bootstrapSceneModel.SceneGameName, true);
             await _sceneLoader.UnloadSceneAsync(_bootstrapSceneModel.StartSceneName);

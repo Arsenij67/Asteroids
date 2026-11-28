@@ -69,7 +69,6 @@ namespace Asteroid.Services.IAP
 #if !UNITY_EDITOR && UNITY_ANDROID
             PurchaseForTest(productId);
 #endif
-
         }
 
         private void OnStoreDisconnectedHandler(StoreConnectionFailureDescription description)
