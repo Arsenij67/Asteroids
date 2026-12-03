@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using Zenject;
 using Asteroid.Services.Checker;
 using Asteroid.Generation;
+using Asteroid.BootstrapLoading;
 
 namespace Asteroid.Installers
 {
@@ -40,6 +41,8 @@ namespace Asteroid.Installers
             Container.BindInterfacesAndSelfTo<AddressablesBundleSceneLoader>().FromMethod((context) => context.Container.Resolve<InstanceCreator>().CreateInstance<AddressablesBundleSceneLoader>()).AsSingle();
             Container.BindInterfacesAndSelfTo<FirebaseRemoteConfigService>().FromMethod((context) => context.Container.Resolve<InstanceCreator>().CreateInstance<FirebaseRemoteConfigService>()).AsSingle();
             Container.Bind<BootstrapSceneData>().FromMethod((context) => context.Container.Resolve<BaseResourceLoaderService>().LoadResource<BootstrapSceneData>("ScriptableObjects/BootstrapSceneData")).AsSingle();
+            Container.Bind<ServicesReadyModel>().FromMethod((context) => context.Container.Resolve<InstanceCreator>().CreateInstance<ServicesReadyModel>()).AsSingle();
+            Container.Bind<BootstrapPresenter>().FromMethod((context) => context.Container.Resolve<InstanceCreator>().CreateInstance<BootstrapPresenter>()).AsSingle();
         }
     }
 }

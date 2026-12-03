@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using Zenject;
+using Asteroid.BootstrapLoading;
 
 namespace Asteroid.Generation
 {
@@ -23,6 +24,8 @@ namespace Asteroid.Generation
         [SerializeField] private ushort _poolSize = 1;
 
         [Inject] private List<UniTask> _loadingTasks;
+        [Inject] private BootstrapPresenter _bootstrapPresenter;
+        [Inject] private ServicesReadyModel _servicesReadyModel;
         [Inject] private ISceneLoader _sceneLoader;
         [Inject] private IAnalytics _analytics;
         [Inject] private IAdvertisementService _advertisementService;
@@ -39,20 +42,9 @@ namespace Asteroid.Generation
         [Inject] private IAudioService _audioLocator;
         [Inject] private IServiceDependencyChecker _serviceDependencyChecker;
 
-        private bool _analyticsReady;
-        private bool _remoteConfigReady;
-        private bool _sceneLoaded;
-        private bool _advertisementReady;
-        private float _loadingProgress;
-        private bool _purchaseLoaded;
-        private bool _cloudSaveLoaded;
-        private bool _shopLoaded;
-        private bool _serviceCheckerLoaded;
-
         public async void Awake()
         {
-            _bootstrapUI.OnPlayerClickButtonStart += PrepareAndActivateGameScene;
-            _bootstrapUI.OnPlayerClickButtonExit += _applicationQuitter.Quit;
+            _bootstrapPresenter.Initialize(_servicesReadyModel, _bootstrapUI,_applicationQuitter,_bootstrapSceneModel,_shopData,_sceneLoader);
             _bootstrapUI.Initialize();
              await CheckServiceDependencies();
             _loadingTasks.Add(PrepareAdvertisementAsync());
@@ -61,7 +53,6 @@ namespace Asteroid.Generation
             _loadingTasks.Add(PrepareRemoteConfigAsync());
             _loadingTasks.Add(PreparePurchasingAsync());
             _loadingTasks.Add(PrepareCloudSaveServiceAsync());
-            TickLoading();
             await UniTask.WhenAll(_loadingTasks);
 
             _audioLocator.Initialize(_audioData, _instanceCreator,_resourceLoader, _poolSize);
@@ -71,7 +62,7 @@ namespace Asteroid.Generation
 
         private void OnDestroy()
         {
-            _bootstrapUI.OnPlayerClickButtonStart -= OpenLoadedGameScene;
+            _bootstrapUI.OnPlayerClickButtonStart -= _bootstrapPresenter.OpenLoadedGameScene;
             _bootstrapUI.OnPlayerClickButtonExit -= _applicationQuitter.Quit;
             _bootstrapUI.Dispose();
             _sceneLoader.UnloadScene(_shopData.StartSceneName);
@@ -81,91 +72,48 @@ namespace Asteroid.Generation
         private async UniTask PrepareShopSceneAsync()
         {
              await _sceneLoader.LoadSceneAdditiveAsync(_shopData.StartSceneName,false);
-            _shopLoaded = true;
-        }
-
-        private UniTask OpenSceneShop()
-        {
-           return _sceneLoader.SwitchSceneActivation(_shopData.StartSceneName, true);
-        }
-
-        private float UpdateProgress()
-        {
-            int completedCount = 0;
-            completedCount += Convert.ToInt16(_analyticsReady);
-            completedCount += Convert.ToInt16(_sceneLoaded);
-            completedCount += Convert.ToInt16(_advertisementReady);
-            completedCount += Convert.ToInt16(_remoteConfigReady);
-            completedCount += Convert.ToInt16(_purchaseLoaded);
-            completedCount += Convert.ToInt16(_shopLoaded);
-            completedCount += Convert.ToInt16(_cloudSaveLoaded);
-            completedCount += Convert.ToInt16(_serviceCheckerLoaded);
-            return _loadingProgress = (float)completedCount / (_loadingTasks.Count()+1);
+            _servicesReadyModel.ShopLoaded = true;
         }
 
         private async UniTask PrepareAdvertisementAsync()
         {
             await _advertisementService.Initialize(false,_dataForSave);
-            _advertisementReady = true;
+            _servicesReadyModel.AdvertisementReady = true;
         }
 
         private async UniTask PrepareAnalyticsAsync()
         {
             await _analytics.Initialize(_serviceDependencyChecker.IsAvailable);
-            _analyticsReady = true;
+            _servicesReadyModel.AnalyticsReady = true;
         }
 
-        private async UniTask TickLoading()
+        private async void PrepareGameScene()
         {
-            const float TICK_TIME = 0.2f;
-            while (_loadingProgress < _bootstrapSceneModel.finalProgressTasks)
-            {
-                UpdateProgress();
-                UpdateBootstrapUI();
-              
-                await UniTask.Delay(TimeSpan.FromSeconds(TICK_TIME));
-            }
-            await OpenSceneShop();
-        }
-
-        private async void PrepareAndActivateGameScene()
-        {
-            await _sceneLoader.LoadSceneAsync(_bootstrapSceneModel.SceneGameName,false).ContinueWith(OpenLoadedGameScene);
-            _sceneLoaded = true;
+            await _sceneLoader.LoadSceneAsync(_bootstrapSceneModel.SceneGameName, false).ContinueWith(_bootstrapPresenter.OpenLoadedGameScene);
+            _servicesReadyModel.GameLoaded = true;
         }
 
         private async UniTask PrepareRemoteConfigAsync()
         {
             await _remoteConfigService.Initialize(_serviceDependencyChecker.IsAvailable,_WIFIConnector);
-            _remoteConfigReady = true;
+            _servicesReadyModel.RemoteConfigReady = true;
         }
 
         private async UniTask PreparePurchasingAsync()
         { 
             await _purchasingService.Initialize();
-            _purchaseLoaded = true;
-        }
-
-        private void UpdateBootstrapUI()
-        {
-            _bootstrapUI.UpdateSlider(_loadingProgress);
+            _servicesReadyModel.RemoteConfigReady = true;
         }
 
         private async UniTask PrepareCloudSaveServiceAsync()
         { 
             await _remoteSave.Initialize(_dataForSave,_WIFIConnector);
-            _cloudSaveLoaded = true;
-        }
-
-        private async void OpenLoadedGameScene()
-        {
-            await _sceneLoader.SwitchSceneActivation(_bootstrapSceneModel.SceneGameName, true);
-            await _sceneLoader.UnloadSceneAsync(_bootstrapSceneModel.StartSceneName);
+            _servicesReadyModel.CloudSaveLoaded = true;
         }
 
         private async UniTask CheckServiceDependencies()
         {
-            _serviceCheckerLoaded = true;
+            _servicesReadyModel.ServiceCheckerLoaded = true;
             await _serviceDependencyChecker.CheckAndFixDependenciesAsync();
             if (!_serviceDependencyChecker.IsAvailable)
             {
