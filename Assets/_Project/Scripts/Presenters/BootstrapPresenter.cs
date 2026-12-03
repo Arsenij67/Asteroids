@@ -57,8 +57,9 @@ namespace Asteroid.BootstrapLoading
         private async UniTask TickLoading()
         {
             const int TICK_TIME_MILLISECONDS = 2000;
-            bool[] servicesReady = new bool[]
-            { 
+            while (_loadingProgress < _bootstrapSceneModel.finalProgressTasks)
+            {
+                _loadingProgress = _bootstrapSceneModel.UpdateProgress(
                 _servicesState.AnalyticsReady, 
                 _servicesState.RemoteConfigReady,
                 _servicesState.GameLoaded,
@@ -66,14 +67,8 @@ namespace Asteroid.BootstrapLoading
                 _servicesState.PurchaseLoaded,
                 _servicesState.CloudSaveLoaded,
                 _servicesState.ShopLoaded,
-                _servicesState.ServiceCheckerLoaded 
-            };
-
-            while (_loadingProgress < _bootstrapSceneModel.finalProgressTasks)
-            {
-                _loadingProgress = _bootstrapSceneModel.UpdateProgress(servicesReady);
+                _servicesState.ServiceCheckerLoaded);
                 UpdateBootstrapUI();
-
                 await UniTask.Delay(TICK_TIME_MILLISECONDS);
             }
             await OpenSceneShop();

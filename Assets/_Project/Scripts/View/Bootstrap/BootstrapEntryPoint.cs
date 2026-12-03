@@ -113,12 +113,12 @@ namespace Asteroid.Generation
 
         private async UniTask CheckServiceDependencies()
         {
-            _servicesReadyModel.ServiceCheckerLoaded = true;
             await _serviceDependencyChecker.CheckAndFixDependenciesAsync();
             if (!_serviceDependencyChecker.IsAvailable)
             {
                 Debug.LogError($"Error init firebase {_serviceDependencyChecker.ErrorStatus}");
             }
+            _servicesReadyModel.ServiceCheckerLoaded = true;
         }
     }
 }

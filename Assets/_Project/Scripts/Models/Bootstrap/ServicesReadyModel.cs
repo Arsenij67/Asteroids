@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Asteroid.Database
 {
-    public struct ServicesReadyModel
+    public class ServicesReadyModel
     {
         public bool AnalyticsReady { get; set; }
         public bool RemoteConfigReady { get; set; }
