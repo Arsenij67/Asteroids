@@ -4,6 +4,7 @@ using Asteroid.Exit;
 using Asteroid.Database;
 using Asteroid.Generation;
 using Cysharp.Threading.Tasks;
+using Asteroid.Audio;
 
 namespace Asteroid.BootstrapLoading
 {
@@ -16,19 +17,24 @@ namespace Asteroid.BootstrapLoading
         private ISceneLoader _sceneLoader;
         private float _loadingProgress = 0;
         private ServicesReadyModel _servicesState;
+        private IAudioService _audioLocator;
 
-        public void Initialize(ServicesReadyModel servicesState, BootstrapUI bootstrapUI, IApplicationQuitter applicationQuitter, BootstrapSceneData bootstrapSceneModel, ShopSceneData shopSceneData, ISceneLoader sceneLoader)
+        public async void Initialize(IAudioService audioLocator, ServicesReadyModel servicesState, BootstrapUI bootstrapUI, IApplicationQuitter applicationQuitter, BootstrapSceneData bootstrapSceneModel, ShopSceneData shopSceneData, ISceneLoader sceneLoader)
         {
             _servicesState = servicesState; 
             _bootstrapSceneModel = bootstrapSceneModel;
             _bootstrapUI = bootstrapUI;
             _applicationQuitter = applicationQuitter;
+            _audioLocator = audioLocator;
             _sceneLoader = sceneLoader;
             _shopSceneData = shopSceneData;
             _servicesState = servicesState;
             _bootstrapUI.OnPlayerClickButtonStart += OpenLoadedGameScene; 
             _bootstrapUI.OnPlayerClickButtonExit += _applicationQuitter.Quit;
-            TickLoading();
+            await TickLoading();
+            await OpenSceneShop();
+            _bootstrapUI.ActivateButtonStart();
+            _audioLocator.PlayBackgroundMusic();
         }
 
         public async void OpenLoadedGameScene()
@@ -56,7 +62,7 @@ namespace Asteroid.BootstrapLoading
 
         private async UniTask TickLoading()
         {
-            const int TICK_TIME_MILLISECONDS = 2000;
+            const int TICK_TIME_MILLISECONDS = 1300;
             while (_loadingProgress < _bootstrapSceneModel.finalProgressTasks)
             {
                 _loadingProgress = _bootstrapSceneModel.UpdateProgress(
@@ -71,7 +77,6 @@ namespace Asteroid.BootstrapLoading
                 UpdateBootstrapUI();
                 await UniTask.Delay(TICK_TIME_MILLISECONDS);
             }
-            await OpenSceneShop();
         }
     }
 }

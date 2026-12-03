@@ -44,7 +44,8 @@ namespace Asteroid.Generation
 
         public async void Awake()
         {
-            _bootstrapPresenter.Initialize(_servicesReadyModel, _bootstrapUI,_applicationQuitter,_bootstrapSceneModel,_shopData,_sceneLoader);
+            _audioLocator.Initialize(_audioData, _instanceCreator,_resourceLoader, _poolSize);
+            _bootstrapPresenter.Initialize(_audioLocator,_servicesReadyModel, _bootstrapUI,_applicationQuitter,_bootstrapSceneModel,_shopData,_sceneLoader);
             _bootstrapUI.Initialize();
              await CheckServiceDependencies();
             _loadingTasks.Add(PrepareAdvertisementAsync());
@@ -53,11 +54,8 @@ namespace Asteroid.Generation
             _loadingTasks.Add(PrepareRemoteConfigAsync());
             _loadingTasks.Add(PreparePurchasingAsync());
             _loadingTasks.Add(PrepareCloudSaveServiceAsync());
+            _loadingTasks.Add(PrepareGameScene());
             await UniTask.WhenAll(_loadingTasks);
-
-            _audioLocator.Initialize(_audioData, _instanceCreator,_resourceLoader, _poolSize);
-            _audioLocator.PlayBackgroundMusic();
-            _bootstrapUI.ActivateButtonStart();
         }
 
         private void OnDestroy()
@@ -87,9 +85,9 @@ namespace Asteroid.Generation
             _servicesReadyModel.AnalyticsReady = true;
         }
 
-        private async void PrepareGameScene()
+        private async UniTask PrepareGameScene()
         {
-            await _sceneLoader.LoadSceneAsync(_bootstrapSceneModel.SceneGameName, false).ContinueWith(_bootstrapPresenter.OpenLoadedGameScene);
+            await _sceneLoader.LoadSceneAsync(_bootstrapSceneModel.SceneGameName, false);
             _servicesReadyModel.GameLoaded = true;
         }
 
@@ -102,7 +100,7 @@ namespace Asteroid.Generation
         private async UniTask PreparePurchasingAsync()
         { 
             await _purchasingService.Initialize();
-            _servicesReadyModel.RemoteConfigReady = true;
+            _servicesReadyModel.PurchaseLoaded = true;
         }
 
         private async UniTask PrepareCloudSaveServiceAsync()

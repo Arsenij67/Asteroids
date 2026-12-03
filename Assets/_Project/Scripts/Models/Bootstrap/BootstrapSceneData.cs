@@ -15,7 +15,7 @@ namespace Asteroid.Database
             {
                 completedCount += Convert.ToInt16(serviceReady);
             }
-            return (float)completedCount / (servicesReady.Length + 1);
+            return ((float) completedCount) / (servicesReady.Length);
         }
     }
 }
