@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace Asteroid.Database
 {
-    public class SaveDataStrategyManager : IDisposable
+    public class SaveDataStrategyDefiner : IDisposable
     {
         private SaveChoice _saveModeChoice;
         private bool _initialized = false;

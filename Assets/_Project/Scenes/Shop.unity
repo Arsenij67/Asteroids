@@ -924,6 +924,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 380e34b25988aa34f90550b996e6426b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _purchaseResultUI: {fileID: 70523361572018150, guid: de65a5e9c7b644d4ca8a4ae940817330, type: 3}
   _saveModeUIPrefab: {fileID: 1314448889679600136, guid: cec1b63416a578845823068e4c9046db, type: 3}
   _parentUI: {fileID: 417372287}
   _shopUI: {fileID: 807235730}

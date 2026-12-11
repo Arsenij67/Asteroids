@@ -35,7 +35,7 @@ namespace Asteroid.Installers
             Container.Bind<CloudDataPresenter>().FromNew().AsTransient();
             Container.Bind<LocalSaveStrategy>().To<LocalSaveStrategy>().AsCached();
             Container.Bind<LocalSaveMetaData>().FromMethod((context) => context.Container.Resolve<BaseResourceLoaderService>().LoadResource<LocalSaveMetaData>("ScriptableObjects/LocalSaveMetaData")).AsSingle();
-            Container.Bind<SaveDataStrategyManager>().FromMethod((context) => context.Container.Resolve<InstanceCreator>().CreateInstance<SaveDataStrategyManager>()).AsSingle();
+            Container.Bind<SaveDataStrategyDefiner>().FromMethod((context) => context.Container.Resolve<InstanceCreator>().CreateInstance<SaveDataStrategyDefiner>()).AsSingle();
             Container.Bind<WIFIConnector>().FromMethod((context) => context.Container.Resolve<InstanceCreator>().CreateInstance<WIFIConnector>()).AsSingle();
             Container.Bind<IServiceDependencyChecker>().To<FirebaseServiceDependencyChecker>().AsSingle();
             Container.BindInterfacesAndSelfTo<AddressablesBundleSceneLoader>().FromMethod((context) => context.Container.Resolve<InstanceCreator>().CreateInstance<AddressablesBundleSceneLoader>()).AsSingle();

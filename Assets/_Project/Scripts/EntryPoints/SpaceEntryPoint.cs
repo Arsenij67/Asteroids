@@ -51,7 +51,7 @@ namespace Asteroid.Generation
         [Inject] private IAnalytics _analyticsService;
         [Inject] private IInstanceCreator _instanceCreator; 
         [Inject] private IRemoteSavable _remoteSave;
-        [Inject] private SaveDataStrategyManager _saveDataStrategyController;
+        [Inject] private SaveDataStrategyDefiner _saveDataStrategyDefiner;
         [Inject] private LocalSaveStrategy _localSaveStrategy;
         [Inject] private CloudDataPresenter _cloudSaveStrategy;
         [Inject] private LocalSaveMetaData _localSaveMetaData;
@@ -80,7 +80,7 @@ namespace Asteroid.Generation
         {
             _entitiesGenerationFactory.Dispose();
             _gameOverPresenter?.Dispose();
-            _saveDataStrategyController.Dispose();
+            _saveDataStrategyDefiner.Dispose();
         }
 
         private void InitializeUI()
@@ -90,7 +90,7 @@ namespace Asteroid.Generation
             _entitiesGenerationData.Initialize(_remoteConfigService);
 
             _gameOverPresenter.Initialize(
-            _saveDataStrategyController,
+            _saveDataStrategyDefiner,
             _resourceLoader,
             _UIParent,
             _entitiesGenerationData.EndPanelView,
@@ -134,7 +134,7 @@ namespace Asteroid.Generation
             _advertisingPresenter.Initialize(_advertisementService);
             await _localSaveStrategy.Initialize(_dataForSave, _localSaveMetaData, _instanceLoader, shipStatisticsPresenter: _gameOverPresenter);
             await _cloudSaveStrategy.Initialize(_wifiConnector, _dataForSave, _instanceLoader, _remoteSave, shipStatisticsPresenter: _gameOverPresenter);
-            await _saveDataStrategyController.Initialize(_wifiConnector,_instanceLoader, _resourceLoader, _saveModeUIPrefab, _UIParent, _cloudSaveStrategy, _localSaveStrategy);
+            await _saveDataStrategyDefiner.Initialize(_wifiConnector,_instanceLoader, _resourceLoader, _saveModeUIPrefab, _UIParent, _cloudSaveStrategy, _localSaveStrategy);
         }
 
         private void InitializeEnemySystems()

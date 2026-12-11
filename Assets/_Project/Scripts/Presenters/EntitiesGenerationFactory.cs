@@ -26,7 +26,7 @@ namespace Asteroid.Generation
         private ShipStatisticPresenter _shipStatisticPresenter;
         private EnemyDeathCounter _enemyDeathCounter;
         private GameOverPresenter _gameOverPresenter;
-        private WeaponPresenter? _weaponController;
+        private WeaponPresenter? _weaponPresenter;
         private LaserWeaponController? _weaponShipLaser;
         private BulletWeaponController? _weaponShipBullet;
         private IRemoteConfigService _remoteConfig;
@@ -194,14 +194,14 @@ namespace Asteroid.Generation
 
         private void ShipInitializeHandler()
         {
-            _weaponController = _spaceShipPresenter.GetComponent<WeaponPresenter>();
+            _weaponPresenter = _spaceShipPresenter.GetComponent<WeaponPresenter>();
             _weaponShipLaser = _spaceShipPresenter.GetComponent<LaserWeaponController>();
             _weaponShipBullet = _spaceShipPresenter.GetComponent<BulletWeaponController>();
 
             _generationData.Initialize(_spaceShipPresenter.transform);
             _weaponShipBullet.Initialize(_gameOverPresenter, _shipStatisticPresenter, _generationData.FireballPrefab, _resourceLoader, _remoteConfig,_audioService);
             _weaponShipLaser.Initialize(_gameOverPresenter,_shipStatisticPresenter, _generationData.LaserPrefab, _resourceLoader, _remoteConfig,_audioService);
-            _weaponController.Initialize(_weaponView);
+            _weaponPresenter.Initialize(_weaponView);
         }
 
         private async void PanelRestartSpawnedHandler()

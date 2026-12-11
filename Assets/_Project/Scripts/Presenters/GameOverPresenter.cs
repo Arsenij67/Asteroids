@@ -19,7 +19,7 @@ namespace Asteroid.SpaceShip
         private AdvertisementPresenter _advertisementPresenter;
         private BootstrapSceneData _bootstrapSceneData;
         private RectTransform _parentForAttachment;
-        private SaveDataStrategyManager _saveDataStrategyManager;
+        private SaveDataStrategyDefiner _saveDataStrategyManager;
 
         public void Dispose()
         {
@@ -31,7 +31,7 @@ namespace Asteroid.SpaceShip
             _gameOverView.OnGameReloadClicked -= _sceneLoader.ReloadCurrentScene;
         }
 
-        public void Initialize (SaveDataStrategyManager saveDataStrategyManager,IResourceLoader resourceLoader,RectTransform parentForAttachment, GameOverView endPanelPrefab, AdvertisementPresenter advertisementPresenter, ShipStatisticsModel shipStatisticsModel,RectTransform parentForEndWindow, ISceneLoader sceneLoader, BootstrapSceneData bootstrapSceneData)
+        public void Initialize (SaveDataStrategyDefiner saveDataStrategyManager, IResourceLoader resourceLoader,RectTransform parentForAttachment, GameOverView endPanelPrefab, AdvertisementPresenter advertisementPresenter, ShipStatisticsModel shipStatisticsModel,RectTransform parentForEndWindow, ISceneLoader sceneLoader, BootstrapSceneData bootstrapSceneData)
         {
             _shipStatisticModel = shipStatisticsModel; 
             _advertisementPresenter = advertisementPresenter;
